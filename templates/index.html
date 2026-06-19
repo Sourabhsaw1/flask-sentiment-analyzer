@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SENTIMENT//ACID — Sourabh Saw</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --void:#000000;
+  --onyx:#0A0A0A;
+  --acid:#CCFF00;
+  --pink:#FF00FF;
+  --cyan:#00F0FF;
+  --white:#FFFFFF;
+  --gray:#444;
+}
+
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--void);
+  color:var(--white);
+  font-family:'Space Grotesk',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:crosshair;
+}
+
+/* NOISE */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.035;pointer-events:none;z-index:9999;
+}
+
+/* ── MARQUEE ── */
+.marquee-bar{
+  background:var(--acid);
+  overflow:hidden;
+  padding:12px 0;
+  border-bottom:1px solid #111;
+}
+.marquee-bar.bottom{border-bottom:none;border-top:1px solid #111;background:var(--void);}
+.marquee-track{
+  display:flex;white-space:nowrap;gap:0;
+  animation:marquee 14s linear infinite;
+}
+.marquee-bar.bottom .marquee-track{animation-direction:reverse;}
+.marquee-track .item{
+  font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:800;
+  letter-spacing:0.18em;text-transform:uppercase;
+  padding:0 32px;color:var(--void);
+}
+.marquee-bar.bottom .marquee-track .item{color:var(--acid);}
+.marquee-track .dot{color:var(--void);font-size:1.2rem;line-height:1;opacity:0.4;}
+.marquee-bar.bottom .marquee-track .dot{color:var(--pink);}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ── NAV ── */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 40px;
+  border-bottom:1px solid #111;
+  position:sticky;top:0;z-index:100;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter:blur(10px);
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:800;
+  letter-spacing:0.15em;text-transform:uppercase;
+  display:flex;align-items:center;gap:10px;
+}
+.logo-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--acid);
+  box-shadow:0 0 12px var(--acid);
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.nav-tag{
+  font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--gray);
+  font-family:'Syne',sans-serif;
+}
+
+/* ── HERO ── */
+.hero{
+  padding:80px 40px 60px;
+  position:relative;
+  overflow:hidden;
+  border-bottom:1px solid #111;
+  min-height:70vh;
+  display:flex;flex-direction:column;justify-content:center;
+}
+
+/* Side vertical text */
+.hero-side{
+  position:absolute;left:0;top:50%;transform:translateY(-50%) rotate(180deg);
+  writing-mode:vertical-rl;
+  font-size:0.55rem;letter-spacing:0.3em;text-transform:uppercase;
+  color:#222;font-family:'Syne',sans-serif;font-weight:800;
+  padding-left:14px;
+}
+
+.hero-eyebrow{
+  font-size:0.65rem;letter-spacing:0.35em;text-transform:uppercase;
+  color:var(--cyan);font-family:'Syne',sans-serif;font-weight:800;
+  margin-bottom:20px;display:flex;align-items:center;gap:12px;
+}
+.hero-eyebrow::before{content:'';width:24px;height:1px;background:var(--cyan);}
+
+h1.hero-title{
+  font-family:'Syne',sans-serif;font-weight:800;text-transform:uppercase;
+  line-height:0.88;letter-spacing:-0.04em;
+  font-size:clamp(4rem,14vw,11rem);
+}
+h1.hero-title .solid{
+  display:block;color:var(--white);
+  text-shadow:3px 0 0 rgba(255,0,255,0.25),-3px 0 0 rgba(0,240,255,0.25);
+}
+h1.hero-title .outline{
+  display:block;
+  -webkit-text-stroke:1.5px var(--acid);
+  color:transparent;
+}
+
+.hero-sub{
+  margin-top:32px;max-width:480px;
+  font-size:0.88rem;color:#555;line-height:1.7;letter-spacing:0.01em;
+}
+
+.hero-meta{
+  position:absolute;right:40px;top:80px;
+  text-align:right;
+}
+.hero-meta-tag{
+  font-family:'Syne',sans-serif;font-size:0.6rem;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:#222;line-height:2;
+}
+.hero-meta-tag span{color:var(--acid);}
+
+/* blob bg */
+.hero-blob{
+  position:absolute;right:-200px;bottom:-200px;
+  width:600px;height:600px;
+  border-radius:60% 40% 70% 30%/40% 60% 30% 70%;
+  background:radial-gradient(circle,rgba(204,255,0,0.06) 0%,transparent 70%);
+  animation:drift 20s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes drift{
+  0%{transform:translate(0,0) rotate(0deg);}
+  100%{transform:translate(-40px,-60px) rotate(180deg);}
+}
+
+/* ── MAIN GRID ── */
+.main-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  min-height:60vh;
+  border-top:1px solid #111;
+}
+
+/* Left — Input panel */
+.panel-input{
+  padding:50px 40px;
+  border-right:1px solid #111;
+}
+.panel-label{
+  font-family:'Syne',sans-serif;font-size:0.6rem;font-weight:800;
+  letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--gray);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.panel-label .num{color:var(--acid);}
+
+textarea{
+  width:100%;min-height:200px;
+  background:#050505;border:1px solid #1a1a1a;
+  outline:none;color:var(--white);
+  font-family:'Space Grotesk',sans-serif;font-size:0.95rem;
+  line-height:1.75;padding:20px;resize:vertical;
+  transition:border-color 0.3s,box-shadow 0.3s;
+  letter-spacing:0.01em;
+}
+textarea:focus{
+  border-color:var(--acid);
+  box-shadow:0 0 0 1px var(--acid),0 0 30px rgba(204,255,0,0.06);
+}
+textarea::placeholder{color:#252525;}
+
+.input-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:10px;padding:0 2px;
+}
+.char-count{font-size:0.6rem;letter-spacing:0.1em;color:#252525;font-family:'Syne',sans-serif;}
+.shortcut{font-size:0.55rem;letter-spacing:0.1em;color:#1e1e1e;font-family:'Syne',sans-serif;text-transform:uppercase;}
+
+/* Chrome Button */
+.btn-analyze{
+  margin-top:20px;width:100%;
+  padding:20px 40px;
+  background:linear-gradient(180deg,#ffffff 0%,#aaaaaa 40%,#ffffff 100%);
+  border:none;cursor:crosshair;
+  font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:800;
+  letter-spacing:0.25em;text-transform:uppercase;color:#000;
+  clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+  transition:all 0.35s cubic-bezier(0.19,1,0.22,1);
+  position:relative;overflow:hidden;
+}
+.btn-analyze::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,var(--acid) 0%,#88aa00 40%,var(--acid) 100%);
+  opacity:0;transition:opacity 0.3s;
+}
+.btn-analyze:hover{
+  transform:scale(1.02) rotate(-0.5deg);
+  box-shadow:0 0 50px rgba(204,255,0,0.4);
+}
+.btn-analyze:hover::before{opacity:1;}
+.btn-analyze span{position:relative;z-index:1;mix-blend-mode:difference;}
+.btn-analyze:active{transform:scale(0.98);}
+.btn-analyze:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+.error-msg{
+  display:none;margin-top:12px;padding:12px 16px;
+  border-left:2px solid var(--pink);
+  font-size:0.75rem;color:var(--pink);letter-spacing:0.05em;
+}
+
+/* Right — Result panel */
+.panel-result{
+  padding:50px 40px;
+  position:relative;
+  background:var(--onyx);
+  display:flex;flex-direction:column;justify-content:center;
+  min-height:400px;
+}
+
+.result-idle{
+  text-align:center;
+}
+.idle-icon{
+  font-size:3rem;opacity:0.15;margin-bottom:16px;
+}
+.idle-text{
+  font-family:'Syne',sans-serif;font-size:0.6rem;font-weight:800;
+  letter-spacing:0.3em;text-transform:uppercase;color:#1e1e1e;
+}
+
+/* Result content */
+.result-content{display:none;}
+
+.result-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;
+  border:1px solid currentColor;
+  font-family:'Syne',sans-serif;font-size:0.6rem;font-weight:800;
+  letter-spacing:0.3em;text-transform:uppercase;
+  margin-bottom:20px;
+}
+
+.result-main{
+  font-family:'Syne',sans-serif;font-weight:800;text-transform:uppercase;
+  line-height:0.9;letter-spacing:-0.04em;
+  font-size:clamp(3rem,7vw,5.5rem);
+  margin-bottom:8px;
+}
+.result-main .ghost{
+  display:block;
+  -webkit-text-stroke:1px currentColor;
+  color:transparent;font-size:0.55em;
+  margin-top:4px;
+}
+
+/* Meters */
+.meters{margin-top:32px;display:flex;flex-direction:column;gap:20px;}
+.meter-row{}
+.meter-head{
+  display:flex;justify-content:space-between;margin-bottom:8px;
+}
+.meter-lbl{font-size:0.58rem;letter-spacing:0.25em;text-transform:uppercase;color:#333;}
+.meter-num{
+  font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:800;
+}
+.track{height:2px;background:#111;position:relative;}
+.fill{
+  height:100%;width:0%;
+  transition:width 1.2s cubic-bezier(0.19,1,0.22,1);
+  position:relative;
+}
+.fill::after{
+  content:'';position:absolute;right:-1px;top:-4px;
+  width:2px;height:10px;background:#fff;
+}
+.track-mid{position:absolute;left:50%;top:-4px;width:1px;height:10px;background:#1a1a1a;}
+
+/* Stats */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  margin-top:28px;border-top:1px solid #111;
+}
+.stat{
+  padding:18px 0;text-align:center;
+}
+.stat:not(:last-child){border-right:1px solid #111;}
+.stat-n{
+  font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;
+  display:block;line-height:1;
+}
+.stat-l{
+  font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:#333;margin-top:6px;display:block;
+}
+
+/* Loading */
+.loading{
+  display:none;text-align:center;padding:30px;
+}
+.loading-txt{
+  font-family:'Syne',sans-serif;font-size:0.65rem;font-weight:800;
+  letter-spacing:0.35em;text-transform:uppercase;color:var(--acid);
+}
+.loading-bar{
+  margin:16px auto 0;width:120px;height:1px;background:#111;position:relative;overflow:hidden;
+}
+.loading-bar::after{
+  content:'';position:absolute;left:-40%;top:0;width:40%;height:100%;
+  background:linear-gradient(90deg,transparent,var(--acid),transparent);
+  animation:scan 1s linear infinite;
+}
+@keyframes scan{from{left:-40%;}to{left:100%;}}
+
+/* ── BOTTOM INFO ROW ── */
+.info-row{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid #111;
+}
+.info-cell{
+  padding:28px 32px;
+  border-right:1px solid #111;
+}
+.info-cell:last-child{border-right:none;}
+.info-cell-label{
+  font-size:0.55rem;letter-spacing:0.25em;text-transform:uppercase;
+  color:#222;font-family:'Syne',sans-serif;font-weight:800;
+  margin-bottom:8px;
+}
+.info-cell-val{
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;
+  color:var(--white);
+}
+.info-cell-val.acid{color:var(--acid);}
+
+/* ── FOOTER ── */
+footer{
+  padding:24px 40px;
+  border-top:1px solid #111;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-left{
+  font-family:'Syne',sans-serif;font-size:0.58rem;font-weight:800;
+  letter-spacing:0.2em;text-transform:uppercase;color:#222;
+}
+.footer-left span{color:var(--acid);}
+.footer-right{
+  font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;color:#1a1a1a;
+  font-family:'Syne',sans-serif;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .main-grid{grid-template-columns:1fr;}
+  .panel-input{border-right:none;border-bottom:1px solid #111;}
+  .info-row{grid-template-columns:1fr 1fr;}
+  .info-cell:nth-child(2){border-right:none;}
+  .info-cell:nth-child(3){border-top:1px solid #111;}
+  .hero{padding:60px 24px 40px;}
+  nav{padding:16px 24px;}
+  h1.hero-title{font-size:clamp(3rem,16vw,6rem);}
+  .panel-input,.panel-result{padding:36px 24px;}
+  footer{flex-direction:column;gap:8px;text-align:center;padding:20px 24px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <span class="item">SENTIMENT ANALYSIS</span><span class="dot">✦</span>
+    <span class="item">ACID GRAPHIC</span><span class="dot">✦</span>
+    <span class="item">TEXTBLOB ENGINE</span><span class="dot">✦</span>
+    <span class="item">QSKILL INTERNSHIP</span><span class="dot">✦</span>
+    <span class="item">SOURABH SAW</span><span class="dot">✦</span>
+    <span class="item">FLASK + PYTHON</span><span class="dot">✦</span>
+    <span class="item">POLARITY DETECTOR</span><span class="dot">✦</span>
+    <span class="item">NLP MACHINE</span><span class="dot">✦</span>
+    <span class="item">SENTIMENT ANALYSIS</span><span class="dot">✦</span>
+    <span class="item">ACID GRAPHIC</span><span class="dot">✦</span>
+    <span class="item">TEXTBLOB ENGINE</span><span class="dot">✦</span>
+    <span class="item">QSKILL INTERNSHIP</span><span class="dot">✦</span>
+    <span class="item">SOURABH SAW</span><span class="dot">✦</span>
+    <span class="item">FLASK + PYTHON</span><span class="dot">✦</span>
+    <span class="item">POLARITY DETECTOR</span><span class="dot">✦</span>
+    <span class="item">NLP MACHINE</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-dot"></div>
+    SENTIMENT//ACID
+  </div>
+  <div class="nav-tag">SYSTEM V.1.0 // ONLINE</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-blob"></div>
+  <div class="hero-side">QSKILL PYTHON INTERNSHIP 2026 // TASK 03</div>
+
+  <div class="hero-eyebrow">NLP EMOTION DETECTION ENGINE</div>
+
+  <h1 class="hero-title">
+    <span class="solid">LIQUID</span>
+    <span class="outline">SENTIMENT</span>
+  </h1>
+
+  <p class="hero-sub">
+    Feed it text. The machine dissects your words — 
+    polarity, subjectivity, raw emotional frequency. 
+    Powered by TextBlob. Built by Sourabh Saw.
+  </p>
+
+  <div class="hero-meta">
+    <div class="hero-meta-tag">DOMAIN // <span>PYTHON DEV</span></div>
+    <div class="hero-meta-tag">STACK // <span>FLASK + TEXTBLOB</span></div>
+    <div class="hero-meta-tag">AUTHOR // <span>SOURABH SAW</span></div>
+    <div class="hero-meta-tag">DEADLINE // <span>01 JULY 2026</span></div>
+  </div>
+</section>
+
+<!-- MAIN GRID -->
+<div class="main-grid">
+
+  <!-- INPUT PANEL -->
+  <div class="panel-input">
+    <div class="panel-label"><span class="num">01 //</span> INPUT TEXT</div>
+
+    <textarea
+      id="textInput"
+      placeholder="Type or paste anything — a review, a thought, a tweet. The acid will reveal its true frequency."
+      maxlength="2000"
+    ></textarea>
+
+    <div class="input-footer">
+      <span class="char-count" id="charCount">0 / 2000</span>
+      <span class="shortcut">CTRL + ENTER TO RUN</span>
+    </div>
+
+    <div class="error-msg" id="errorMsg">⚠ Enter text to analyze.</div>
+
+    <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">
+      <span>⚡ ANALYZE SENTIMENT</span>
+    </button>
+  </div>
+
+  <!-- RESULT PANEL -->
+  <div class="panel-result">
+    <div class="panel-label"><span class="num">02 //</span> ANALYSIS OUTPUT</div>
+
+    <!-- Idle state -->
+    <div class="result-idle" id="resultIdle">
+      <div class="idle-icon">◈</div>
+      <div class="idle-text">Awaiting input signal</div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+      <div class="loading-txt">Processing</div>
+      <div class="loading-bar"></div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-content" id="resultContent">
+      <div class="result-badge" id="resultBadge">
+        <span id="resultEmoji">⚡</span>
+        <span id="resultLabel">POSITIVE</span>
+      </div>
+
+      <div class="result-main" id="resultMain">
+        POSI<br>
+        <span class="ghost" id="resultGhost">TIVE</span>
+      </div>
+
+      <div class="meters">
+        <!-- Polarity -->
+        <div class="meter-row">
+          <div class="meter-head">
+            <span class="meter-lbl">Polarity Score</span>
+            <span class="meter-num" id="polarityVal">0.0000</span>
+          </div>
+          <div class="track">
+            <div class="track-mid"></div>
+            <div class="fill" id="polarityFill"></div>
+          </div>
+        </div>
+        <!-- Subjectivity -->
+        <div class="meter-row">
+          <div class="meter-head">
+            <span class="meter-lbl">Subjectivity Score</span>
+            <span class="meter-num" id="subjectivityVal">0.0000</span>
+          </div>
+          <div class="track">
+            <div class="fill" id="subjectivityFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-n" id="wordStat">0</span>
+          <span class="stat-l">Words</span>
+        </div>
+        <div class="stat">
+          <span class="stat-n" id="charStat">0</span>
+          <span class="stat-l">Chars</span>
+        </div>
+        <div class="stat">
+          <span class="stat-n" id="intensityStat">—</span>
+          <span class="stat-l">Intensity</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INFO ROW -->
+<div class="info-row">
+  <div class="info-cell">
+    <div class="info-cell-label">Engine</div>
+    <div class="info-cell-val acid">TextBlob NLP</div>
+  </div>
+  <div class="info-cell">
+    <div class="info-cell-label">Framework</div>
+    <div class="info-cell-val">Flask 3.x</div>
+  </div>
+  <div class="info-cell">
+    <div class="info-cell-label">Author</div>
+    <div class="info-cell-val">Sourabh Saw</div>
+  </div>
+  <div class="info-cell">
+    <div class="info-cell-label">Build</div>
+    <div class="info-cell-val acid">QSkill // 2026</div>
+  </div>
+</div>
+
+<!-- BOTTOM MARQUEE -->
+<div class="marquee-bar bottom">
+  <div class="marquee-track">
+    <span class="item">POSITIVE</span><span class="dot">◆</span>
+    <span class="item">NEGATIVE</span><span class="dot">◆</span>
+    <span class="item">NEUTRAL</span><span class="dot">◆</span>
+    <span class="item">POLARITY</span><span class="dot">◆</span>
+    <span class="item">SUBJECTIVITY</span><span class="dot">◆</span>
+    <span class="item">EMOTION DETECTION</span><span class="dot">◆</span>
+    <span class="item">LIQUID CHROME</span><span class="dot">◆</span>
+    <span class="item">DIGITAL DECAY</span><span class="dot">◆</span>
+    <span class="item">POSITIVE</span><span class="dot">◆</span>
+    <span class="item">NEGATIVE</span><span class="dot">◆</span>
+    <span class="item">NEUTRAL</span><span class="dot">◆</span>
+    <span class="item">POLARITY</span><span class="dot">◆</span>
+    <span class="item">SUBJECTIVITY</span><span class="dot">◆</span>
+    <span class="item">EMOTION DETECTION</span><span class="dot">◆</span>
+    <span class="item">LIQUID CHROME</span><span class="dot">◆</span>
+    <span class="item">DIGITAL DECAY</span><span class="dot">◆</span>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left"><span>SOURABH SAW</span> // QSKILL PYTHON INTERNSHIP 2026</div>
+  <div class="footer-right">FLASK + TEXTBLOB + ACID GRAPHIC SYSTEM</div>
+</footer>
+
+<script>
+  const textarea = document.getElementById('textInput');
+  const charCount = document.getElementById('charCount');
+
+  textarea.addEventListener('input',()=>{
+    const l = textarea.value.length;
+    charCount.textContent = `${l} / 2000`;
+    charCount.style.color = l>1800?'#FF00FF':l>1000?'#CCFF00':'#252525';
+  });
+
+  textarea.addEventListener('keydown',(e)=>{
+    if(e.ctrlKey && e.key==='Enter') analyze();
+  });
+
+  function setColor(color){
+    document.querySelectorAll('.result-badge,.result-main,.meter-num,.fill,.stat-n').forEach(el=>{
+      el.style.color = color;
+      el.style.borderColor = color;
+    });
+    document.querySelectorAll('.fill').forEach(el=>{
+      el.style.background = color;
+      el.style.boxShadow = `0 0 8px ${color}`;
+    });
+    document.querySelectorAll('.fill::after').forEach(el=>el.style.background='#fff');
+    // ghost outline color
+    document.getElementById('resultGhost').style.webkitTextStrokeColor = color;
+  }
+
+  async function analyze(){
+    const text = textarea.value.trim();
+    const errorMsg = document.getElementById('errorMsg');
+    const loading = document.getElementById('loading');
+    const idle = document.getElementById('resultIdle');
+    const content = document.getElementById('resultContent');
+    const btn = document.getElementById('analyzeBtn');
+
+    errorMsg.style.display='none';
+    if(!text){errorMsg.style.display='block';return;}
+
+    idle.style.display='none';
+    content.style.display='none';
+    loading.style.display='block';
+    btn.disabled=true;
+
+    try{
+      const res = await fetch('/analyze',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({text})
+      });
+      const d = await res.json();
+
+      // Set colors
+      setColor(d.color);
+
+      // Badge
+      document.getElementById('resultEmoji').textContent = d.emoji;
+      document.getElementById('resultLabel').textContent = d.sentiment;
+      document.getElementById('resultBadge').style.color = d.color;
+      document.getElementById('resultBadge').style.borderColor = d.color;
+
+      // Big text
+      const sentMap = {
+        'POSITIVE':['POSI','TIVE'],
+        'NEGATIVE':['NEGA','TIVE'],
+        'NEUTRAL' :['NEU','TRAL']
+      };
+      const parts = sentMap[d.sentiment] || [d.sentiment,''];
+      document.getElementById('resultMain').childNodes[0].textContent = parts[0];
+      document.getElementById('resultGhost').textContent = parts[1];
+      document.getElementById('resultMain').style.color = d.color;
+      document.getElementById('resultGhost').style.webkitTextStroke = `1px ${d.color}`;
+
+      // Polarity: -1 to 1 → 0% to 100%
+      const polPct = ((d.polarity+1)/2*100).toFixed(1);
+      document.getElementById('polarityFill').style.width = polPct+'%';
+      document.getElementById('polarityVal').textContent = d.polarity.toFixed(4);
+      document.getElementById('polarityVal').style.color = d.color;
+
+      // Subjectivity: 0 to 1 → 0% to 100%
+      const subPct = (d.subjectivity*100).toFixed(1);
+      document.getElementById('subjectivityFill').style.width = subPct+'%';
+      document.getElementById('subjectivityVal').textContent = d.subjectivity.toFixed(4);
+      document.getElementById('subjectivityVal').style.color = d.color;
+
+      // Stats
+      document.getElementById('wordStat').textContent = d.word_count;
+      document.getElementById('charStat').textContent = d.char_count;
+      const absP = Math.abs(d.polarity);
+      document.getElementById('intensityStat').textContent = absP>0.6?'HIGH':absP>0.3?'MED':'LOW';
+      document.querySelectorAll('.stat-n').forEach(e=>e.style.color=d.color);
+
+      loading.style.display='none';
+      content.style.display='block';
+
+    }catch(err){
+      loading.style.display='none';
+      idle.style.display='block';
+      errorMsg.textContent='⚠ Server error. Make sure Flask is running.';
+      errorMsg.style.display='block';
+    }
+    btn.disabled=false;
+  }
+</script>
+</body>
+</html>
